@@ -8,3 +8,32 @@ entrypoint = "./functions/booking-email/index.js"
 # La chiama il database con la sua parola segreta (BOOKING_EMAIL_SECRET),
 # non un utente che ha fatto il login: il controllo del login va spento.
 verify_jwt = false
+
+# ---------------------------------------------------------------------------
+# DA QUI IN GIÙ: solo per la COPIA LOCALE delle prove automatiche (tests/e2e).
+# Valgono quando si lancia "npx supabase start" sul computer; il progetto
+# online NON le legge (le sue impostazioni si cambiano dal pannello Supabase).
+# Attenzione: non usare "npx supabase config push", che le copierebbe online.
+# ---------------------------------------------------------------------------
+
+[db.seed]
+# Dopo aver creato il database locale: il listino e poi i segreti finti del Vault
+sql_paths = ["./seed.sql", "./seed-solo-locale.sql"]
+
+[auth]
+# Il sito delle prove gira sul computer (5173 = npm run dev, 5174 = Playwright)
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/**", "http://localhost:5174/**"]
+
+[auth.email]
+# Come online: chi si registra deve confermare l'email
+enable_confirmations = true
+
+# Le stesse email di Supabase Auth che ci sono online
+[auth.email.template.confirmation]
+subject = "Confermi il Suo indirizzo email – Velez Legacy Barber"
+content_path = "./supabase/templates/conferma-email.html"
+
+[auth.email.template.recovery]
+subject = "Scelga una nuova password – Velez Legacy Barber"
+content_path = "./supabase/templates/password-dimenticata.html"

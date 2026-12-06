@@ -62,6 +62,7 @@ npm install      # installa le librerie
 npm run dev      # avvia l'app su http://localhost:5173
 npm run lint     # controlla il codice con ESLint
 npm run build    # crea la versione da mettere online (cartella dist)
+npm run test:e2e # prove automatiche su copia locale (vedi tests/e2e/LEGGIMI.md)
 ```
 
 ## Struttura

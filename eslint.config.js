@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'test-results']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [
@@ -25,5 +25,14 @@ export default defineConfig([
     languageOptions: {
       globals: { ...globals.browser, Deno: 'readonly' },
     },
+  },
+  {
+    // Le prove automatiche (Playwright) girano con Node, non nel browser
+    files: ['tests/**/*.{js,mjs}'],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.browser },
+    },
+    // Playwright vuole sempre le graffe come primo argomento, anche vuote: ({}, testInfo)
+    rules: { 'no-empty-pattern': ['error', { allowObjectPatternsAsParameters: true }] },
   },
 ])

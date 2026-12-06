@@ -283,11 +283,14 @@ modifica "riesce" ma cambia zero righe; con la migrazione 2 viene rifiutato con
   è qui. Il `README.md` della cartella le elenca in ordine.
 - `supabase/functions/booking-email/index.js` – la Edge Function che scrive e
   spedisce le email (vedi "Email delle prenotazioni").
-- `supabase/config.toml` – impostazioni della CLI per la Edge Function.
+- `supabase/config.toml` – impostazioni della CLI per la Edge Function e, in
+  fondo, quelle della copia locale usata dalle prove automatiche (`tests/e2e`).
+- `supabase/seed-solo-locale.sql` – SOLO copia locale: mette nel Vault i
+  segreti finti per le email delle prove automatiche. Mai sul progetto online.
 - `supabase/pulizia-prima-del-lancio.sql` – NON è una migrazione: cancella
   prenotazioni, clienti a mano e account di prova (tranne Nicolas). Si lancia a
   mano una volta sola, il giorno del lancio.
-- `supabase/seed.sql` – il listino completo (6 sezioni, 20 servizi) com'era
+- `supabase/seed.sql` – il listino completo (6 sezioni, 22 servizi) com'era
   nel database il 2026-12-06. Serve solo per un database nuovo, dopo il file
   base: i prezzi aggiornati stanno nel database, non qui.
 
