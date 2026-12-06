@@ -6,6 +6,27 @@ Le voci più recenti stanno in alto.
 
 ---
 
+## 2026-12-06 – Prove automatiche su una copia locale (Playwright)
+
+**Decisione** (scelta di Simona): oltre alle prove a mano, un insieme di prove
+automatiche con Playwright in `tests/e2e/`, che girano su una copia di
+Supabase sul computer (Docker), con i "travestimenti" iPhone, Android e
+computer. Istruzioni in `tests/e2e/LEGGIMI.md`.
+
+**Perché**
+- Si possono rifare in 3 minuti dopo ogni modifica, invece di chiedere ogni
+  volta a Nicolas di riprovare tutto.
+- Nessun rischio: niente dati veri, nessuna email vera (casella finta Mailpit
+  e un finto Resend), costo zero.
+- La Edge Function legge l'indirizzo di Resend da `RESEND_API_URL` solo se
+  impostato (nelle prove); online non c'è e si usa Resend come prima.
+
+**Limiti:** l'"iPhone" è Chrome con le misure dell'iPhone, non Safari; le
+email si controllano nel testo, non nella grafica di Gmail; il giudizio di
+Nicolas sull'uso resta insostituibile. Una prova breve su telefoni veri resta.
+
+---
+
 ## 2026-12-06 – Un file base per il database, stesso progetto Supabase
 
 **Decisione** (scelta di Simona): le 16 migrazioni diventano un solo file

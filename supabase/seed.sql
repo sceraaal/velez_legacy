@@ -1,5 +1,5 @@
 -- Dati iniziali del listino
--- Il listino completo com'era nel database il 2026-12-06: 6 sezioni e 20
+-- Il listino completo com'era nel database il 2026-12-06: 6 sezioni e 22
 -- servizi (i 14 iniziali del 2026-11-03 più i 6 del nuovo listino e i 2
 -- servizi tecnici del 2026-11-09, ex migrazioni 9 e 10).
 -- Come si usa: SOLO su un database nuovo, dopo il file base

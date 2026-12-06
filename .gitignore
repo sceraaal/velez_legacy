@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Risultati delle prove automatiche (foto, resoconti, email finte)
+test-results

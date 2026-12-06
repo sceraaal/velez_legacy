@@ -107,7 +107,10 @@ async function loadBooking(bookingId) {
 // --- Spedizione con Resend --------------------------------------------------
 
 async function sendEmail({ to, replyTo, subject, html, text }) {
-  const response = await fetch('https://api.resend.com/emails', {
+  // RESEND_API_URL serve solo alle prove automatiche (tests/e2e), che mandano
+  // le email a un finto Resend sul computer. Online non è impostato: si usa Resend.
+  const resendUrl = Deno.env.get('RESEND_API_URL') ?? 'https://api.resend.com/emails'
+  const response = await fetch(resendUrl, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`,
