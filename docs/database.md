@@ -39,6 +39,7 @@ Il database è un progetto **Supabase** (PostgreSQL) nella regione **Central EU
 | `privacy_accepted_at` | data e ora, facoltativo | come sopra |
 | `status` | `confirmed` o `cancelled` | una disdetta libera l'orario |
 | `cancelled_at` | data e ora, facoltativo | quando è stata disdetta (migrazione 7) |
+| `no_show_at` | data e ora, facoltativo | quando Nicolas l'ha segnata "non presentato" (migrazione 16) |
 | `created_at` | data e ora | |
 
 Vincolo `bookings_no_overlap`: due prenotazioni confermate non possono
@@ -63,6 +64,7 @@ della prenotazione** (se un prezzo cambia, le prenotazioni vecchie restano giust
 | `first_name`, `last_name` | testo | |
 | `phone` | testo | stessi controlli di `create_booking` |
 | `privacy_accepted_at` | data e ora | prova del consenso all'informativa |
+| `no_shows_reset_at` | data e ora, facoltativo | ultimo sblocco da parte di Nicolas (migrazione 16) |
 | `created_at` | data e ora | |
 
 Email e password stanno solo negli account di Supabase Auth (`auth.users`, la
@@ -80,6 +82,7 @@ se manca ("simona d'angelo" → "Simona D'Angelo"), senza toccare il resto. Un a
 | `id` | uuid, chiave primaria | |
 | `first_name`, `last_name` | testo | iniziale maiuscola automatica (trigger) |
 | `phone` | testo, facoltativo | |
+| `no_shows_reset_at` | data e ora, facoltativo | ultimo sblocco (migrazione 16) |
 | `created_at` | data e ora | |
 
 Li inserisce Nicolas dall'agenda ("+ Nuovo appuntamento" → Nuovo). RLS attiva
@@ -160,7 +163,24 @@ aggiunge.
 - La migrazione 13 aggiorna anche `get_agenda` e `add_blocked_period` perché
   mostrino il nome dei clienti senza account.
 
-Le funzioni dell'agenda (migrazioni 11, 12 e 13) controllano per prima cosa
+- `count_no_shows(id)` e `is_customer_blocked(id)` (migrazione 16, interne) –
+  quanti appuntamenti saltati contano per un cliente (quelli segnati dopo
+  l'ultimo sblocco) e se è bloccato (**2 o più**). Il blocco non è salvato da
+  nessuna parte: si ricalcola sempre dal conteggio. Per cambiare la regola
+  (es. dal terzo) si cambia il 2 in `is_customer_blocked`.
+- `staff_mark_no_show(id)` – segna "non presentato" un appuntamento confermato
+  già iniziato; risponde true se ora il cliente è bloccato.
+- `staff_unmark_no_show(id)` – toglie il segno (errore): se il cliente scende
+  sotto 2, si sblocca da solo.
+- `staff_unblock_customer(tipo, id)` – sblocca: il conteggio riparte da zero.
+- `am_i_blocked()` – per il sito: "chi ha fatto l'accesso è bloccato?".
+- La migrazione 16 aggiorna anche `create_booking` (rifiuta i bloccati),
+  `get_agenda` (`no_show`, `customer_blocked`), `get_customers` (`no_shows`,
+  `blocked`; le visite non contano i saltati) e `get_customer_history`
+  (`no_show`). Spostare e disdire gli appuntamenti già presi resta possibile.
+  Segnare un "non presentato" non manda email.
+
+Le funzioni dell'agenda (migrazioni 11, 12, 13 e 16) controllano per prima cosa
 `is_staff()`: a chi non è staff rispondono "Pagina riservata.".
 
 Sono tutte `security definer`: lavorano con i permessi di chi le ha create, così
@@ -272,6 +292,9 @@ modifica "riesce" ma cambia zero righe; con la migrazione 2 viene rifiutato con
   - `20261117130000_promemoria_email.sql` – colonne `reminder_24h_done_at` e
     `reminder_2h_done_at`, trigger `bookings_reset_reminders`,
     `send_due_reminders` e il lavoro pg_cron `promemoria-email`.
+  - `20261206120000_clienti_non_presentati.sql` – `no_show_at`,
+    `no_shows_reset_at`, blocco automatico dal secondo appuntamento saltato,
+    sblocco, `am_i_blocked`.
 - `supabase/functions/booking-email/index.js` – la Edge Function che scrive e
   spedisce le email (vedi "Email delle prenotazioni").
 - `supabase/config.toml` – impostazioni della CLI per la Edge Function.

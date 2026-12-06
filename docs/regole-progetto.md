@@ -129,8 +129,20 @@ durata indicata è un intervallo, si usa il valore più lungo.
   il modulo non lo propone.
 - Lista clienti (linguetta Clienti) con ricerca e storico degli appuntamenti,
   per i clienti con e senza account.
-- Può segnare un cliente come "non presentato". **Dal secondo appuntamento saltato il
-  cliente viene bloccato** e non può più prenotare. Nicolas può sbloccarlo.
+- **Clienti non presentati** (aggiunto il 2026-12-06): nell'agenda, su un
+  appuntamento già iniziato, Nicolas tocca "Non presentato" (con conferma). Si
+  può annullare se segnato per sbaglio. **Dal secondo appuntamento saltato il
+  cliente è bloccato**: non può più prenotare online. Vale anche per i clienti
+  senza account (etichetta "Bloccato"), ma Nicolas può sempre fissare loro un
+  appuntamento a mano. Gli appuntamenti futuri di chi viene bloccato restano
+  validi e il cliente può ancora disdirli o spostarli.
+- Il cliente bloccato, al passo Conferma, legge "Al momento non è possibile
+  prenotare online. Per un appuntamento contatti il salone", con i tasti
+  Chiama e WhatsApp. Nessuna email quando viene segnato o bloccato.
+- Nicolas sblocca un cliente dalla sua scheda (linguetta Clienti → Sblocca): il
+  conteggio riparte da zero, servono altri 2 appuntamenti saltati per un nuovo
+  blocco. Gli appuntamenti saltati non contano come visite né nel totale della
+  giornata.
 
 ## Galleria lavori (Fase 2)
 
@@ -144,8 +156,8 @@ durata indicata è un intervallo, si usa il valore più lungo.
    prenotazione.
 1. **Fase 1:** vetrina e listino, registrazione e login, prenotazioni,
    disdette/spostamenti, area riservata di Nicolas, notifiche email, promemoria
-   via email.
-2. **Fase 2:** storico clienti con appuntamenti saltati, galleria foto/video.
+   via email, clienti non presentati (anticipati dalla Fase 2, 2026-12-06).
+2. **Fase 2:** galleria foto/video.
 
 ## Fuori dalla prima versione
 

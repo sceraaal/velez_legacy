@@ -17,7 +17,7 @@ function AgendaDay() {
   const [result, setResult] = useState(null)
   // Cambiando questo numero si ricarica lo stesso giorno (tasto Aggiorna)
   const [version, setVersion] = useState(0)
-  // Messaggio dopo una disdetta o un inserimento; sparisce cambiando giorno
+  // Messaggio dopo una disdetta, un inserimento o un "non presentato"; sparisce cambiando giorno
   const [notice, setNotice] = useState(null)
   // true = al posto della lista c'è il modulo "Nuovo appuntamento" (passo 5b)
   const [adding, setAdding] = useState(false)
@@ -44,8 +44,10 @@ function AgendaDay() {
   const current = result?.day === day ? result : null
   const closed = !OPENING.days.includes(weekday(day))
   const list = current?.list ?? []
-  const total = list.reduce((sum, item) => sum + item.totalPrice, 0)
-  const anyFromPrice = list.some((item) => item.fromPrice)
+  // Il totale della giornata non conta gli appuntamenti saltati
+  const present = list.filter((item) => !item.noShow)
+  const total = present.reduce((sum, item) => sum + item.totalPrice, 0)
+  const anyFromPrice = present.some((item) => item.fromPrice)
 
   if (adding) {
     return (
@@ -118,8 +120,8 @@ function AgendaDay() {
                 <AppointmentCard
                   appointment={item}
                   now={current.loadedAt}
-                  onCancelled={() => {
-                    setNotice("L'appuntamento è stato disdetto: l'orario è di nuovo libero.")
+                  onChanged={(message) => {
+                    setNotice(message)
                     setVersion((v) => v + 1)
                   }}
                 />

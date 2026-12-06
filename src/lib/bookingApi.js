@@ -107,3 +107,17 @@ export async function rescheduleBooking(bookingId, startsAt) {
   })
   if (error) throw toBookingError(error, 'Non siamo riusciti a spostare. La preghiamo di riprovare.')
 }
+
+// "Chi ha fatto l'accesso è bloccato?" (migrazione 16: dal secondo
+// appuntamento saltato). Serve solo a mostrare subito il messaggio: se la
+// domanda non va a buon fine rispondiamo false, tanto create_booking
+// rifiuta comunque i clienti bloccati.
+export async function amIBlocked() {
+  if (!supabase) return false
+  const { data, error } = await supabase.rpc('am_i_blocked')
+  if (error) {
+    console.error('Controllo blocco non riuscito:', error)
+    return false
+  }
+  return data === true
+}

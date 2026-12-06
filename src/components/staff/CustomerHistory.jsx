@@ -1,15 +1,37 @@
 import { useEffect, useState } from 'react'
 import { formatDateTime } from '../../lib/availability.js'
-import { fetchCustomerHistory } from '../../lib/staffApi.js'
+import { fetchCustomerHistory, unblockCustomer } from '../../lib/staffApi.js'
 import { formatPrice } from '../../utils/format.js'
 
 // La scheda di un cliente: contatti e appuntamenti (prossimi e passati),
-// dal più recente. Gli appuntamenti inseriti a mano hanno la scritta "a mano".
+// dal più recente. Gli appuntamenti inseriti a mano hanno la scritta "a mano",
+// quelli saltati "Non presentato". Se il cliente è bloccato (2 appuntamenti
+// saltati, migrazione 16) in alto c'è il tasto Sblocca.
 
 function CustomerHistory({ customer, onBack }) {
   // null = sto caricando; altrimenti { list, loadedAt }
   const [history, setHistory] = useState(null)
   const [error, setError] = useState(null)
+  // Blocco e appuntamenti saltati: partono dai dati dell'elenco e cambiano
+  // qui quando Nicolas sblocca il cliente
+  const [blocked, setBlocked] = useState(customer.blocked)
+  const [noShows, setNoShows] = useState(customer.noShows)
+  const [unblocking, setUnblocking] = useState(false)
+  const [notice, setNotice] = useState(null)
+
+  async function handleUnblock() {
+    setUnblocking(true)
+    setError(null)
+    try {
+      await unblockCustomer(customer)
+      setBlocked(false)
+      setNoShows(0)
+      setNotice('Cliente sbloccato: può di nuovo prenotare online.')
+    } catch (failure) {
+      setError(failure.message)
+    }
+    setUnblocking(false)
+  }
 
   useEffect(() => {
     let ignore = false
@@ -36,6 +58,24 @@ function CustomerHistory({ customer, onBack }) {
       </h3>
       <p className="customer-row__kind">{customer.kind === 'account' ? 'Cliente con account' : 'Cliente senza account'}</p>
 
+      {notice && (
+        <p className="account__notice" role="status">
+          {notice}
+        </p>
+      )}
+
+      {blocked && (
+        <div className="customer-history__blocked">
+          <p>
+            <span className="status-tag">Bloccato</span> Ha saltato {noShows} appuntamenti e non può prenotare online.
+            Sbloccandolo, il conteggio riparte da zero.
+          </p>
+          <button type="button" className="account__secondary" onClick={handleUnblock} disabled={unblocking}>
+            {unblocking ? 'Un momento…' : 'Sblocca'}
+          </button>
+        </div>
+      )}
+
       <dl className="appointment__details customer-history__contacts">
         {customer.phone && (
           <>
@@ -58,6 +98,8 @@ function CustomerHistory({ customer, onBack }) {
           {customer.visits}
           {customer.lastVisit && ` · l'ultima ${formatDateTime(customer.lastVisit)}`}
         </dd>
+        <dt>Appuntamenti saltati</dt>
+        <dd>{noShows === 0 ? 'nessuno' : noShows}</dd>
       </dl>
 
       <h4 className="booking-step__title">Appuntamenti</h4>
@@ -85,6 +127,7 @@ function CustomerHistory({ customer, onBack }) {
               {formatPrice(item.totalPrice, item.fromPrice)}
               {item.manual && <span className="customer-history__manual"> · a mano</span>}
             </p>
+            {item.noShow && <p className="customer-history__no-show">Non presentato</p>}
           </article>
         )
       })}
