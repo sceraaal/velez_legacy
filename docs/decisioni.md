@@ -6,6 +6,34 @@ Le voci più recenti stanno in alto.
 
 ---
 
+## 2026-12-06 – Un file base per il database, stesso progetto Supabase
+
+**Decisione** (scelta di Simona): le 16 migrazioni diventano un solo file
+base, `supabase/migrations/20261206130000_base.sql`, ordinato per argomento.
+Le vecchie restano in `supabase/archivio-migrazioni/`. Il progetto Supabase
+online resta lo stesso e non viene toccato.
+
+**Perché**
+- Le migrazioni le abbiamo sempre lanciate a mano dall'SQL Editor, quindi
+  Supabase non tiene un registro: riordinare i file non cambia nulla nel
+  database online, nessun rischio per dati e impostazioni.
+- Un file solo da leggere per capire tutto il database, invece di 16 file in
+  cui una funzione può essere riscritta tre volte.
+- Il file è stato confrontato con il database online (tabelle, colonne,
+  vincoli, indici, regole RLS, trigger, funzioni e permessi): sono uguali.
+  Unica differenza voluta: sul listino `anon` e `authenticated` hanno solo la
+  lettura, senza il permesso tecnico MAINTAIN che Supabase dava in automatico
+  (non serve al sito).
+
+**Alternative scartate**
+- Progetto Supabase nuovo: andavano rifatti SMTP di Resend, segreti del Vault,
+  Edge Function, promemoria, account di Nicolas e chiavi su Cloudflare e
+  GitHub, con più lavoro e più rischi, senza un vero vantaggio.
+- Lasciare le 16 migrazioni: funziona, ma è più difficile da leggere e
+  mantenere.
+
+---
+
 ## 2026-12-06 – Clienti non presentati: blocco calcolato, non salvato
 
 **Decisione** (scelte di Simona, anticipate dalla Fase 2)
@@ -289,6 +317,8 @@ allo stile barocco); controlli solo nel sito (aggirabili).
 - Il sito legge con la chiave pubblica; le regole RLS permettono solo di leggere.
 - Le tabelle si creano copiando i file di `supabase/migrations/` nell'SQL Editor
   del pannello (niente Supabase CLI per ora).
+  Dal 2026-12-06 le 16 migrazioni sono riunite in un file base (vedi la
+  decisione "Un file base per il database").
 - `src/data/services.js` è stato tolto: i prezzi stanno solo nel database.
 
 **Perché:** i prezzi si cambiano dal pannello senza toccare il codice, ed è la base

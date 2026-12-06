@@ -262,52 +262,52 @@ modifica "riesce" ma cambia zero righe; con la migrazione 2 viene rifiutato con
 
 ## File SQL nel repository
 
-- `supabase/migrations/` – le modifiche alla struttura del database, una per file,
-  in ordine di data. Ogni file si lancia **una volta sola** nell'SQL Editor.
-  - `20261103120000_listino.sql` – tabelle del listino e regole RLS.
-  - `20261103130000_listino_solo_lettura.sql` – toglie ai ruoli `anon` e
-    `authenticated` i permessi di modifica che Supabase può dare in automatico.
-  - `20261103140000_prenotazioni.sql` – prenotazioni, blocchi e le due funzioni.
-  - `20261107120000_clienti.sql` – profili dei clienti e trigger di registrazione.
-  - `20261107130000_listino_per_clienti.sql` – le regole del listino valgono anche
-    per chi ha fatto l'accesso (prima vedeva un listino vuoto).
-  - `20261108120000_prenotazioni_clienti.sql` – si prenota solo con l'account:
-    `customer_id` e nuova `create_booking`.
-  - `20261108130000_miei_appuntamenti.sql` – regole sugli orari in comune,
-    `get_my_bookings`, `cancel_booking`, `reschedule_booking`, `cancelled_at`.
-  - `20261108140000_nomi_maiuscola.sql` – iniziale maiuscola automatica per nome
-    e cognome dei clienti, anche quelli già salvati.
-  - `20261109120000_listino_nuovo.sql` – colonna `description`, sezione
-    Skincare e i 6 servizi nuovi del listino del 2026-11-09.
-  - `20261109130000_servizi_tecnici_nuovi.sql` – Colpi di sole e Decolorazione
-    totale nei servizi tecnici.
-  - `20261109140000_area_nicolas.sql` – tabella `staff`, `is_staff`,
-    `am_i_staff` e `get_agenda` per l'agenda di Nicolas.
-  - `20261110120000_blocchi_e_disdetta_nicolas.sql` – blocchi e disdetta
-    dall'agenda di Nicolas.
-  - `20261110130000_clienti_e_inserimento_a_mano.sql` – clienti senza account,
-    elenco clienti, storico e inserimento a mano.
-  - `20261117120000_email_prenotazioni.sql` – pg_net, `get_booking_email_data`
-    e il trigger `bookings_send_email` per le email delle prenotazioni.
-  - `20261117130000_promemoria_email.sql` – colonne `reminder_24h_done_at` e
-    `reminder_2h_done_at`, trigger `bookings_reset_reminders`,
-    `send_due_reminders` e il lavoro pg_cron `promemoria-email`.
-  - `20261206120000_clienti_non_presentati.sql` – `no_show_at`,
-    `no_shows_reset_at`, blocco automatico dal secondo appuntamento saltato,
-    sblocco, `am_i_blocked`.
+- `supabase/migrations/` – la struttura del database.
+  - `20261206130000_base.sql` – il **file base**: tutto il database com'è
+    oggi (tabelle, regole RLS, funzioni, trigger, permessi, email e
+    promemoria), in un file solo e diviso per argomento, con un indice in
+    cima. È stato confrontato con il database online il 2026-12-06: sono
+    uguali. Si usa **solo** per creare il database in un progetto Supabase
+    nuovo (vedi "Rifare il database da zero"); sul database online non va
+    lanciato, e se succede per sbaglio si ferma da solo senza toccare nulla.
+  - Le modifiche future: un file **nuovo** per ogni modifica, con la data nel
+    nome (`AAAAMMGGhhmmss_cosa_fa.sql`), lanciato una volta sola nell'SQL
+    Editor del database online. La prossima è la **migrazione 17**.
+- `supabase/archivio-migrazioni/` – le 16 migrazioni dal 2026-11-03 al
+  2026-12-06, già lanciate sul database online, e il primo `seed.sql`. Non si
+  lanciano più: restano come diario dei lavori, per capire **perché** una cosa
+  è fatta così. Quando in questo documento si legge "(migrazione N)", il file
+  è qui. Il `README.md` della cartella le elenca in ordine.
 - `supabase/functions/booking-email/index.js` – la Edge Function che scrive e
   spedisce le email (vedi "Email delle prenotazioni").
 - `supabase/config.toml` – impostazioni della CLI per la Edge Function.
 - `supabase/pulizia-prima-del-lancio.sql` – NON è una migrazione: cancella
   prenotazioni, clienti a mano e account di prova (tranne Nicolas). Si lancia a
   mano una volta sola, il giorno del lancio.
-- `supabase/seed.sql` – i dati iniziali del listino (2026-11-03). Serve solo per
-  un database nuovo: i prezzi aggiornati stanno nel database, non qui.
-  Su un database nuovo l'ordine è: migrazioni 1-8, poi `seed.sql`, poi le
-  migrazioni dalla 9 in poi (la 9 e la 10 aggiungono i servizi nuovi ai 14 del seed).
+- `supabase/seed.sql` – il listino completo (6 sezioni, 20 servizi) com'era
+  nel database il 2026-12-06. Serve solo per un database nuovo, dopo il file
+  base: i prezzi aggiornati stanno nel database, non qui.
 
-Quando cambiamo la struttura (per esempio le prenotazioni al passo 4) aggiungiamo
-un nuovo file in `supabase/migrations/`, non modifichiamo quelli già lanciati.
+Quando cambiamo la struttura aggiungiamo un nuovo file in
+`supabase/migrations/`: non modifichiamo mai un file già lanciato, e nemmeno
+il file base.
+
+## Rifare il database da zero (progetto Supabase nuovo)
+
+Serve solo se un giorno il progetto attuale andasse perso o si volesse
+ripartire da un progetto nuovo. Il database online **non** va rifatto.
+
+1. Crea il progetto nella regione Central EU (Frankfurt).
+2. SQL Editor: lancia `supabase/migrations/20261206130000_base.sql`, poi le
+   eventuali migrazioni nuove (dalla 17 in poi) in ordine di data, poi
+   `supabase/seed.sql`.
+3. Segreti nel Vault (`booking_email_url`, `booking_email_secret`) e nella Edge
+   Function, e messa online della Edge Function: vedi "Email delle prenotazioni".
+4. Impostazioni del login (SMTP di Resend, testi delle email, Confirm email,
+   indirizzi del sito): vedi "Impostazioni del login".
+5. L'account di Nicolas e la riga in `staff`: vedi "Dare l'agenda a Nicolas".
+6. Le chiavi nuove (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) in
+   `.env.local`, su Cloudflare Pages e nei segreti GitHub della "sveglia".
 
 ## Email delle prenotazioni (Fase 1, passi 6b e 6c)
 
