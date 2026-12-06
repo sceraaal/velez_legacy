@@ -272,7 +272,10 @@ modifica "riesce" ma cambia zero righe; con la migrazione 2 viene rifiutato con
     lanciato, e se succede per sbaglio si ferma da solo senza toccare nulla.
   - Le modifiche future: un file **nuovo** per ogni modifica, con la data nel
     nome (`AAAAMMGGhhmmss_cosa_fa.sql`), lanciato una volta sola nell'SQL
-    Editor del database online. La prossima è la **migrazione 17**.
+    Editor del database online.
+  - `20261206140000_niente_email_appuntamenti_passati.sql` – **migrazione
+    17**: nessuna email per un appuntamento già passato (es. un servizio già
+    fatto che Nicolas segna a mano). La prossima è la **migrazione 18**.
 - `supabase/archivio-migrazioni/` – le 16 migrazioni dal 2026-11-03 al
   2026-12-06, già lanciate sul database online, e il primo `seed.sql`. Non si
   lanciano più: restano come diario dei lavori, per capire **perché** una cosa
@@ -325,6 +328,10 @@ Il percorso:
    parola segreta, legge i dati con `get_booking_email_data` (solo per il ruolo
    `service_role`) e spedisce l'email con Resend.
 3. Se qualcosa va storto la prenotazione resta salva: l'errore finisce nei log.
+
+Per un appuntamento **già passato** non parte nessuna email (migrazione 17):
+succede quando Nicolas segna a mano un servizio già fatto o disdice un
+appuntamento vecchio.
 
 Segreti (mai nel repository):
 
