@@ -6,6 +6,24 @@ Le voci più recenti stanno in alto.
 
 ---
 
+## 2026-12-06 – Clienti non presentati: blocco calcolato, non salvato
+
+**Decisione** (scelte di Simona, anticipate dalla Fase 2)
+- Il blocco scatta dal **secondo** appuntamento saltato, anche per i clienti
+  senza account; Nicolas può comunque fissare loro appuntamenti a mano.
+- Gli appuntamenti futuri di chi viene bloccato restano validi.
+- Un "non presentato" si può annullare; lo sblocco fa ripartire il conteggio
+  da zero.
+- Nessuna email al cliente: il messaggio compare solo quando prova a prenotare.
+- Si può segnare da quando l'appuntamento è iniziato, senza limite indietro.
+
+**Perché** il blocco non è una colonna "bloccato sì/no": il database conta gli
+appuntamenti saltati dopo l'ultimo sblocco (`no_shows_reset_at`). Così
+annullare un segno messo per errore sblocca da solo, e conteggio e blocco non
+possono mai essere in disaccordo.
+
+---
+
 ## 2026-11-17 – Lancio: Supabase Free con "sveglia", stesso progetto (Fase 1, passo 7)
 
 **Decisione**

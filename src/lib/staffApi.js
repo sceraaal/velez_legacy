@@ -44,6 +44,8 @@ export async function fetchAgenda(day) {
     totalPrice: Number(row.total_price),
     fromPrice: row.from_price,
     totalMinutes: row.total_minutes,
+    noShow: row.no_show,
+    customerBlocked: row.customer_blocked,
   }))
 }
 
@@ -108,6 +110,8 @@ export async function fetchCustomers(search = '') {
     visits: row.visits,
     lastVisit: row.last_visit ? new Date(row.last_visit) : null,
     nextVisit: row.next_visit ? new Date(row.next_visit) : null,
+    noShows: row.no_shows,
+    blocked: row.blocked,
   }))
 }
 
@@ -126,6 +130,7 @@ export async function fetchCustomerHistory(customer) {
     totalPrice: Number(row.total_price),
     fromPrice: row.from_price,
     manual: row.source === 'manual',
+    noShow: row.no_show,
   }))
 }
 
@@ -143,4 +148,30 @@ export async function staffCreateBooking({ customer, newCustomer, serviceIds, st
     p_starts_at: startsAt.toISOString(),
   })
   if (error) throw toStaffError(error, "Non siamo riusciti a salvare l'appuntamento. Riprova.")
+}
+
+// --- Clienti non presentati (migrazione 16) ----------------------------------
+
+// Segna "non presentato" un appuntamento già iniziato.
+// Restituisce true se, con questo, il cliente è bloccato (2 appuntamenti saltati).
+export async function markNoShow(bookingId) {
+  const { data, error } = await supabase.rpc('staff_mark_no_show', { p_booking_id: bookingId })
+  if (error) throw toStaffError(error, 'Non siamo riusciti a segnare il cliente. Riprova.')
+  return data === true
+}
+
+// Toglie il segno "non presentato" (per un errore)
+export async function unmarkNoShow(bookingId) {
+  const { error } = await supabase.rpc('staff_unmark_no_show', { p_booking_id: bookingId })
+  if (error) throw toStaffError(error, 'Non siamo riusciti a togliere il segno. Riprova.')
+}
+
+// Sblocca un cliente ({ kind, id } come in fetchCustomers): il conteggio
+// degli appuntamenti saltati riparte da zero.
+export async function unblockCustomer(customer) {
+  const { error } = await supabase.rpc('staff_unblock_customer', {
+    p_kind: customer.kind,
+    p_customer_id: customer.id,
+  })
+  if (error) throw toStaffError(error, 'Non siamo riusciti a sbloccare il cliente. Riprova.')
 }

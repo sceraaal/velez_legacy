@@ -301,3 +301,69 @@
 .manual-booking .booking-card__actions {
   margin-top: var(--space-4);
 }
+
+/* --- Clienti non presentati (migrazione 16) --- */
+
+/* Etichetta piccola accanto al nome: "Bloccato" */
+.status-tag {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-gold-dark);
+  border-radius: var(--radius);
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-style: normal;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-gold-light);
+  vertical-align: middle;
+}
+
+/* Appuntamento saltato: bordo spento e testo più tenue */
+.appointment--no-show {
+  border-left-color: var(--color-line);
+}
+
+.appointment--no-show .appointment__summary {
+  color: var(--color-muted);
+}
+
+.appointment__no-show {
+  grid-column: 1 / -1;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+/* Più tasti uno sotto l'altro, con un po' di spazio */
+.appointment__buttons {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.appointment__buttons .account__secondary {
+  width: 100%;
+}
+
+/* Scheda cliente: riquadro "bloccato" con il tasto Sblocca */
+.customer-history__blocked {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3);
+  border-left: 2px solid var(--color-gold);
+  background-color: var(--color-surface);
+}
+
+.customer-history__blocked p {
+  margin: 0 0 var(--space-3);
+}
+
+.customer-history__no-show {
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}

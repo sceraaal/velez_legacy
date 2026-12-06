@@ -5,6 +5,7 @@ import CustomerHistory from './CustomerHistory.jsx'
 
 // Linguetta "Clienti": tutti i clienti in ordine di cognome, con una casella
 // per cercare. Toccando un cliente si apre la sua scheda (CustomerHistory).
+// Chi ha saltato 2 appuntamenti ha l'etichetta "Bloccato" (migrazione 16).
 
 function CustomerList() {
   const [search, setSearch] = useState('')
@@ -14,6 +15,8 @@ function CustomerList() {
   const [result, setResult] = useState(null)
   // Il cliente aperto (oppure null = elenco)
   const [selected, setSelected] = useState(null)
+  // Cambiando questo numero si ricarica l'elenco (es. dopo uno sblocco)
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
     let ignore = false
@@ -31,10 +34,20 @@ function CustomerList() {
       ignore = true
       clearTimeout(timer)
     }
-  }, [search])
+  }, [search, version])
 
   if (selected) {
-    return <CustomerHistory customer={selected} onBack={() => setSelected(null)} />
+    return (
+      <CustomerHistory
+        customer={selected}
+        onBack={() => {
+          setSelected(null)
+          // Tornando all'elenco lo ricarichiamo: nella scheda il cliente
+          // potrebbe essere stato sbloccato
+          setVersion((v) => v + 1)
+        }}
+      />
+    )
   }
 
   const current = result?.search === search ? result : null
@@ -73,10 +86,12 @@ function CustomerList() {
               <button type="button" className="customer-row" onClick={() => setSelected(customer)}>
                 <span className="customer-row__name">
                   {customer.lastName} {customer.firstName}
+                  {customer.blocked && <span className="status-tag">Bloccato</span>}
                 </span>
                 <span className="customer-row__kind">{customer.kind === 'account' ? 'con account' : 'senza account'}</span>
                 <span className="customer-row__meta">
                   {customer.visits === 1 ? '1 visita' : `${customer.visits} visite`}
+                  {customer.noShows > 0 && ` · ${customer.noShows === 1 ? '1 saltato' : `${customer.noShows} saltati`}`}
                   {customer.nextVisit && ` · prossimo: ${formatDateTime(customer.nextVisit)}`}
                 </span>
               </button>

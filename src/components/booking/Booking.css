@@ -507,3 +507,13 @@
   color: var(--color-gold-light);
   text-underline-offset: 3px;
 }
+
+/* Cliente bloccato (migrazione 16): i link Chiama e WhatsApp hanno
+   l'aspetto dei bottoni */
+a.customer-form__submit,
+a.confirm-step__secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
